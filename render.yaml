@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: inkwell-cms
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /healthz/
+    envVars:
+      - key: DEBUG
+        value: "false"
+      - key: SECRET_KEY
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: SEED_DEMO
+        value: "true"
+      - key: WEB_CONCURRENCY
+        value: "1"

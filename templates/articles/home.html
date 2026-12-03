@@ -1,0 +1,6 @@
+{% extends 'base.html' %}{% block title %}Journal | Inkwell{% endblock %}{% block content %}
+<section class="hero"><div class="eyebrow"><span class="dot"></span> THE PUBLIC JOURNAL</div><h1>Ideas worth<br> <em>putting into words.</em></h1><p>Explore articles, perspectives and updates from our editorial team.</p></section>
+<div class="section-head"><div><div class="eyebrow">DISCOVER</div><h2>Latest articles</h2></div><span class="muted">{{ page_obj.paginator.count }} article{{ page_obj.paginator.count|pluralize }}</span></div>
+{% include 'articles/filters.html' %}
+<div class="article-grid">{% for article in page_obj %}<article class="article-card"><div class="card-top"><span class="tag">{{ article.category.name }}</span><span class="muted">{{ article.published_at|date:'M j, Y' }}</span></div><h3><a href="{{ article.get_absolute_url }}">{{ article.title }}</a></h3><p>{{ article.summary }}</p><div class="card-bottom"><span class="muted">By {{ article.author.get_full_name|default:article.author.username }}</span><a class="read" href="{{ article.get_absolute_url }}">Read article →</a></div></article>{% empty %}<div class="empty"><h3>No articles found</h3><p>Try another search or category.</p><a href="{% url 'home' %}">Clear filters</a></div>{% endfor %}</div>{% include 'articles/pagination.html' %}
+{% endblock %}
