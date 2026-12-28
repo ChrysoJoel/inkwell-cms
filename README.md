@@ -1,6 +1,10 @@
 # Inkwell — Content Management System
 
-A server-rendered editorial CMS for creating, editing, publishing and archiving website articles. Built with HTML5, responsive CSS, Python 3.12, Django 5.2 LTS and PostgreSQL 16. No JavaScript framework or separate frontend build is required.
+A server-rendered editorial CMS for creating, editing, publishing and archiving website articles. Built with HTML5, responsive CSS, Python 3.12, Django 5.2 LTS and PostgreSQL (16 locally and in CI, 18 on Neon). No JavaScript framework or separate frontend build is required.
+
+**[Read the live journal](https://inkwell-cms.onrender.com/)** · [GitHub repository](https://github.com/ChrysoJoel/inkwell-cms) · [Continuous integration](https://github.com/ChrysoJoel/inkwell-cms/actions/workflows/ci.yml)
+
+Browse without signing in. Try searching for “database” or filtering by Engineering. The first visit after inactivity can take about a minute while the free service wakes up. Editorial accounts are private.
 
 ![Journal on desktop](docs/journal.png)
 
@@ -135,6 +139,6 @@ See [Architecture and interview walkthrough](docs/ARCHITECTURE.md) for the reque
 
 ## 7. Portfolio description
 
-**Inkwell | Content Management System** — Designed and implemented a Django-based editorial platform with PostgreSQL, enabling article creation, editing, publishing and archiving. Implemented role-based authorization, category management, search, pagination, transactional publication workflows and audit history. Prepared containerized local execution, CI tests and cloud deployment configuration.
+**Inkwell | Content Management System** — Designed and implemented a Django-based editorial platform with PostgreSQL, enabling article creation, editing, publishing and archiving. Implemented role-based authorization, category management, search, pagination, transactional publication workflows and audit history. Deployed Dockerized Django on Render with Neon PostgreSQL and a 20-test GitHub Actions workflow.
 
-Use this description after reviewing the code and verifying the application yourself. Add the actual GitHub and live links only once available. The project deliberately uses plain-text articles, no uploads, no rich-text editor, no public signup and no REST API; these are not required for this HTML/CSS server-rendered CMS. This is a portfolio baseline, not a penetration-tested production service.
+Articles use escaped plain text. The public demo has no open registration or shared staff credentials.

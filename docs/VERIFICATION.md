@@ -17,4 +17,10 @@ The Docker Desktop run used Apple Silicon, Python 3.12, Django 5.2.20, Gunicorn 
 
 Follow the README setup and test commands in an isolated checkout. Seed twice, create a draft and record its title. Run `docker compose restart db web`, wait for health and confirm the same draft and events remain. Repeat the Chrome flow with separate Author and Editor sessions. Try a protected URL signed out. Confirm archived articles disappear from public search and detail.
 
-GitHub-hosted execution, real TLS termination, Render startup and Neon connectivity require a separately authorized release. Repeat the deployment guide's live checks before sharing links. The local checks do not constitute a penetration test or full accessibility audit.
+## Hosted acceptance
+
+[GitHub Actions](https://github.com/ChrysoJoel/inkwell-cms/actions/runs/52252881093) ran 20 tests against PostgreSQL 16 and passed deployment checks. Render deployed the Docker image for 9e28320 to [Inkwell](https://inkwell-cms.onrender.com/). The database runs PostgreSQL 18 on Neon. The client confirmed TLS and repeated seeding preserved seven published stories.
+
+Chrome verified the live health endpoint, hashed CSS, pagination, search, category filtering, sign-in, secure HttpOnly session cookies, administrator access to user management and logout. An Author created, previewed and edited a draft. A Reader could neither create nor preview it. The Author could not publish. An Editor published, archived and restored the article. Its public URL returned 404, 200, 404 and 404 respectively. The five audit events matched the operations. The three temporary accounts were disabled and their passwords invalidated.
+
+HTTP redirected to HTTPS and the browser received HSTS. These checks cover the release workflow and do not constitute a penetration test or full accessibility audit.

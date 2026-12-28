@@ -1,6 +1,6 @@
 # Deployment: Render + Neon
 
-Target: public HTTPS journal with private editorial login. Render's free service can sleep after 15 minutes and take roughly a minute to wake. Render's free PostgreSQL expires after 30 days; use a separate Neon project instead. Free plans and quotas can change. See https://render.com/docs/free and https://neon.com/pricing. No hosting account has been provisioned as part of this delivery.
+Target: public HTTPS journal with private editorial login. Render's free service can sleep after 15 minutes and take roughly a minute to wake. Render's free PostgreSQL expires after 30 days; use a separate Neon project instead. Free plans and quotas can change. See https://render.com/docs/free and https://neon.com/pricing. The [live service](https://inkwell-cms.onrender.com/) already exists. The following setup steps are for a new installation. The live service uses the Dockerfile on main, automatic deployments and the existing dedicated Inkwell Neon project.
 
 ## A. Push to GitHub
 
