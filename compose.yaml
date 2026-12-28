@@ -4,7 +4,7 @@ services:
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-cms}
       POSTGRES_USER: ${POSTGRES_USER:-cms}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-cms_local}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set_in_env}
     volumes:
       - cms_db:/var/lib/postgresql/data
     healthcheck:
@@ -16,11 +16,11 @@ services:
     build: .
     env_file: .env
     environment:
-      DATABASE_URL: postgresql://${POSTGRES_USER:-cms}:${POSTGRES_PASSWORD:-cms_local}@db:5432/${POSTGRES_DB:-cms}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-cms}:${POSTGRES_PASSWORD:?set_in_env}@db:5432/${POSTGRES_DB:-cms}
       DEBUG: "true"
       PORT: "8000"
     ports:
-      - "127.0.0.1:8000:8000"
+      - "127.0.0.1:${LOCAL_PORT:-8000}:8000"
     depends_on:
       db:
         condition: service_healthy

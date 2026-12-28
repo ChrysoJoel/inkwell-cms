@@ -1,30 +1,20 @@
-# Verification
+# Local verification
 
-## Delivery status
+The Docker Desktop run used Apple Silicon, Python 3.12, Django 5.2.20, Gunicorn 27.0.1 and PostgreSQL 16. A separate Compose project and named volume kept the owner's database isolated.
 
-Python source syntax, YAML parsing, shell syntax, template route/file references and ZIP integrity are statically checked. Django and PostgreSQL are not installed in the authoring environment and downloading Python packages failed because external package-network access was unavailable. Docker is also unavailable. Consequently the Django runtime, migrations, PostgreSQL tests, rendering, Docker build and actual cloud deployment have not been executed here. This is deployment-configured source, not a verified live service. Run the following checks before sharing with recruiters.
+| Check | Observed |
+|---|---|
+| Django suite | 20 passed on PostgreSQL and the same 20 on SQLite. Includes role assignment, ownership, filters, HTML escaping, CSRF, throttle expiry, rollback, category protection, visibility and history paging. |
+| Schema | Fresh migrations applied, repeat migration had no work, no model drift. |
+| Demo | Two seed runs produced seven public and two private articles. A browser-created draft brought the total to ten. |
+| Restart | IDs, slugs, statuses and update timestamps matched for all ten rows after restarting web and db. |
+| Chrome | Journal, detail, workspace and editor had no document overflow at 320, 375, 768 and 1440 px. Tested pagination, search, sign-in, create, save and preview, publish, archive, restore and logout. |
+| Production simulation | Local proxy headers, DEBUG off, one worker. Deployment checks passed. HTTP redirected, health returned 200, HSTS and secure CSRF cookie present, hashed CSS served, private draft returned 404. |
 
-## Automated checks
+![Mobile workspace](workspace.png)
 
-`docker compose exec web python manage.py test --verbosity 2` runs 11 test methods covering public visibility, HTML escaping, search, pagination, anonymous/reader rejection, author ownership, forged fields, publication permissions, full lifecycle and audit, category protection, validation, CSRF, logout, admin access, health and login. CI runs them against PostgreSQL. The test runner reports the real result after dependencies are installed.
+## Repeat before release
 
-## Manual acceptance checklist (not yet executed)
+Follow the README setup and test commands in an isolated checkout. Seed twice, create a draft and record its title. Run `docker compose restart db web`, wait for health and confirm the same draft and events remain. Repeat the Chrome flow with separate Author and Editor sessions. Try a protected URL signed out. Confirm archived articles disappear from public search and detail.
 
-- [ ] Docker build succeeds, PostgreSQL healthy, startup migrations succeed.
-- [ ] `python manage.py check` and `makemigrations --check --dry-run` pass.
-- [ ] PostgreSQL test suite passes.
-- [ ] Seed command runs twice without duplicates; seven public and two nonpublic samples.
-- [ ] Home and article pages render with CSS at desktop and mobile widths.
-- [ ] Search for “database”, filter category, navigate to second page, clear filters.
-- [ ] Login with administrator; create category and Author/Editor accounts.
-- [ ] Author creates/edits own draft; invalid/blank form shows errors.
-- [ ] Another author cannot preview or edit it; Author cannot publish.
-- [ ] Editor publishes draft; public page is visible in an incognito browser.
-- [ ] Editor archives; public URL returns 404; restore returns to draft; publish again.
-- [ ] Category in use cannot be deleted; empty category can be deleted.
-- [ ] Audit events record actor and action. Logout works only via POST.
-- [ ] Stop/restart containers; articles remain in PostgreSQL.
-- [ ] GitHub Actions passes on a clean clone; deploy to hosting; repeat smoke tests.
-- [ ] Production HTTPS, secure cookies, `check --deploy`, health check and static assets verified.
-
-Security notes: authentication is Django session-based; CSRF and output escaping are built in. This baseline does not add brute-force rate limiting, MFA, rich-text sanitization, public media uploads, user signup or public writable demo accounts. Use provider/edge rate limiting and MFA for real-world admin access as appropriate; do not treat this as audited production software.
+GitHub-hosted execution, real TLS termination, Render startup and Neon connectivity require a separately authorized release. Repeat the deployment guide's live checks before sharing links. The local checks do not constitute a penetration test or full accessibility audit.

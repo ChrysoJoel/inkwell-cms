@@ -81,3 +81,13 @@ Article deletion is intentionally omitted in favor of archiving. Editors can edi
 **What does WhiteNoise do?** It serves collected static CSS and admin assets in production without a separate frontend host. Gunicorn runs the WSGI application. PostgreSQL stores persistent data.
 
 **How does deployment differ from development?** Production disables DEBUG, requires an external PostgreSQL URL and strong secret, restricts hosts, enables secure cookies and HTTPS, and starts Gunicorn rather than `runserver`.
+
+## Authentication and private reads
+
+Django authenticates against hashed passwords and stores sessions in PostgreSQL with an eight-hour lifetime. LoginWindow stores an HMAC key, attempt count and indexed expiration. Middleware reserves attempts transactionally before authentication, so Gunicorn workers share a budget. The next login POST clears expired windows. No forwarded client IP is trusted for this decision.
+
+The custom AdminSite requires an active staff superuser even when another account has individual model permissions. The workspace filters rows by author before aggregating totals. Search and status filters affect the result list only. Preview authorizes each request and pages the newest actions first, 20 at a time. Private responses use no-store. Deleting an actor clears the event's actor reference. Deleting an article would cascade its events, so the workspace only offers archiving.
+
+**Why restore to draft?** Restoring recovers editorial access without making old content public. Only a subsequent publish sets the new publication time.
+
+**Why use PostgreSQL for throttling?** A per-process counter would split the budget across workers and reset on restart. The indexed table keeps the infrastructure small at portfolio traffic levels.

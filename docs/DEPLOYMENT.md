@@ -4,19 +4,7 @@ Target: public HTTPS journal with private editorial login. Render's free service
 
 ## A. Push to GitHub
 
-First verify the local app. Create an empty repository (e.g. `inkwell-cms`) in your own GitHub account. From the extracted project folder:
-
-```bash
-git init
-git add .
-git status  # ensure .env is not listed
-git commit -m "Initial Django CMS implementation"
-git branch -M main
-git remote add origin https://github.com/YOUR-USERNAME/inkwell-cms.git
-git push -u origin main
-```
-
-In GitHub Actions, confirm the PostgreSQL workflow passes before deploying. If a step fails, fix it rather than assuming the app is ready.
+This project already uses Git. Before publishing, review `git status --short`, `git diff`, the staged diff and repository history for credentials. Confirm the remote with `git remote -v` and publish only after approval. Require a green Django PostgreSQL workflow for the chosen revision.
 
 ## B. Create the hosted database
 
@@ -42,9 +30,9 @@ read -s 'DATABASE_URL?Hosted database URL: '; echo
 export DATABASE_URL
 read -s 'SECRET_KEY?Temporary strong secret (50+ chars): '; echo
 export SECRET_KEY
-export DEBUG=false
+export DEBUG=false ALLOWED_HOSTS=localhost
 python manage.py createsuperuser
-unset DATABASE_URL SECRET_KEY DEBUG
+unset DATABASE_URL SECRET_KEY DEBUG ALLOWED_HOSTS
 ```
 
 Use a new temporary random secret for the command; it does not need to match the web server secret because `createsuperuser` stores a password hash, not a session. The server itself must retain its own stable secret. This command assumes the deployment already ran migrations. If remote database access is restricted, configure access using the provider's approved mechanism. Sign in at `/admin/` and create private Author and Editor users.
@@ -52,7 +40,7 @@ Use a new temporary random secret for the command; it does not need to match the
 ## E. Recruiter handoff and verification
 
 - Public journal requires no credentials. Share that link and the GitHub repository.
-- For a private live interview, create an Editor account with a unique strong password, share credentials directly, and remove access afterwards. Never publish an admin password. For public write access, build a separately isolated, resettable demo first; this project does not implement public sandbox accounts.
+- Demonstrate administration over a screen share using a local database. For hands-on access, use a disposable isolated copy with an expiring invitation handled privately and deactivate the account immediately afterwards. Never publish an admin password. For public write access, build a separately isolated, resettable demo first; this project does not implement public sandbox accounts.
 - Smoke test the live URL from an incognito browser: search, pagination, article detail, staff login, create a draft, publish, archive and restore. Verify that an Author cannot publish or edit another author's draft. Check HTTPS and stylesheet load. Confirm drafts are not public.
 - Locally (with production variables, allowed hostname, and production secret configured) run `python manage.py check --deploy`. Verify backups and monitor logs. Do not use DEBUG=true on the public site. Free hosts can restart; content persists in PostgreSQL, not container storage.
 - If a deployment fails: inspect Render build/runtime logs, confirm the database connection string and TLS settings, migrations, and allowed hosts. The bundled startup script exits if a migration fails rather than launching a broken app.

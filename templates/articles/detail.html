@@ -1,3 +1,39 @@
-{% extends 'base.html' %}{% block title %}{{ article.title }} | Inkwell{% endblock %}{% block content %}
-<div class="reading">{% if preview %}<a class="subtle" href="{% url 'dashboard' %}">← Workspace</a><div class="notice">Private editorial preview · {{ article.get_status_display }}</div>{% else %}<a class="subtle" href="{% url 'home' %}">← All articles</a>{% endif %}<header class="reading-head"><span class="tag">{{ article.category.name }}</span><h1>{{ article.title }}</h1><p class="lead">{{ article.summary }}</p><div class="muted">By {{ article.author.get_full_name|default:article.author.username }}{% if article.published_at %} · {{ article.published_at|date:'F j, Y' }}{% endif %}</div></header><div class="prose">{{ article.body|linebreaks }}</div>{% if preview %}<section class="history"><h2>Activity log</h2>{% for event in events %}<div class="history-row"><span>{{ event.action|capfirst }} by {{ event.actor.username|default:'Deleted user' }}</span><span class="muted">{{ event.created_at|date:'M j, Y H:i' }} UTC</span></div>{% empty %}<p>No activity yet.</p>{% endfor %}</section>{% endif %}</div>
+{% extends "base.html" %}
+{% block title %}{{ article.title }} | Inkwell{% endblock %}
+{% block content %}
+  <div class="reading">
+    {% if preview %}
+      <a class="subtle" href="{% url 'dashboard' %}">← Workspace</a> {% if editable %}
+      <a class="button secondary small"
+         href="{% url 'article_edit' article.pk %}">Continue editing</a>
+      {% endif %}
+      <div class="notice">Private editorial preview · {{ article.get_status_display }}</div>
+    {% else %}
+      <a class="subtle" href="{% url 'home' %}">← All articles</a>
+    {% endif %}
+    <header class="reading-head">
+      <span class="tag">{{ article.category.name }}</span>
+      <h1>{{ article.title }}</h1>
+      <p class="lead">{{ article.summary }}</p>
+      <div class="muted">By {{ article.author.get_full_name|default:article.author.username }}{% if article.published_at %} · {{ article.published_at|date:'F j, Y' }}{% endif %}
+      </div>
+    </header>
+    <div class="prose">{{ article.body|linebreaks }}</div>
+    {% if preview %}
+      <section class="history">
+        <h2>Activity log</h2>
+        {% for event in page_obj %}
+          <div class="history-row">
+            <span>
+              {{ event.action|capfirst }} by {% if event.action == "seeded" %}Inkwell{% else %}{{ event.actor.username|default:'Deleted user' }}{% endif %}
+            </span>
+            <span class="muted">{{ event.created_at|date:'M j, Y H:i' }} UTC</span>
+          </div>
+        {% empty %}
+          <p>No activity yet.</p>
+        {% endfor %}
+        {% include "articles/pagination.html" %}
+      </section>
+    {% endif %}
+  </div>
 {% endblock %}

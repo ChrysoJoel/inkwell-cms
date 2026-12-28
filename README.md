@@ -2,6 +2,10 @@
 
 A server-rendered editorial CMS for creating, editing, publishing and archiving website articles. Built with HTML5, responsive CSS, Python 3.12, Django 5.2 LTS and PostgreSQL 16. No JavaScript framework or separate frontend build is required.
 
+![Journal on desktop](docs/journal.png)
+
+[Architecture and interview guide](docs/ARCHITECTURE.md) · [Operations and troubleshooting](docs/OPERATIONS.md) · [Verification](docs/VERIFICATION.md) · [Deployment](docs/DEPLOYMENT.md)
+
 ## Features
 
 - Public journal: published articles only, article detail pages, search by title/summary/body, category filtering, pagination.
@@ -14,10 +18,10 @@ A server-rendered editorial CMS for creating, editing, publishing and archiving 
 
 ## 1. Run locally (recommended — Docker Desktop)
 
-On macOS, install/open Docker Desktop. Extract the ZIP, open Terminal inside `inkwell-cms`, then run:
+On macOS, install/open Docker Desktop. Clone the repository, open Terminal inside `inkwell-cms`, then run:
 
 ```bash
-cp .env.example .env
+sh scripts/setup.sh  # uses OpenSSL, preserves existing .env
 docker compose up --build -d
 docker compose logs -f web
 ```
@@ -38,7 +42,7 @@ docker compose stop
 docker compose up -d
 ```
 
-After changing source code, rebuild with `docker compose up --build -d`. The PostgreSQL volume survives normal stops and `docker compose down`. **Do not use `docker compose down -v` unless you intend to delete local data.** If port 8000 is occupied, change the host side of the mapping in `compose.yaml` (e.g. `127.0.0.1:8001:8000`) and browse port 8001. The local credentials and DEBUG settings are intentionally for local use only.
+After changing source code, rebuild with `docker compose up --build -d`. The PostgreSQL volume survives normal stops and `docker compose down`. **Do not use `docker compose down -v` unless you intend to delete local data.** If port 8000 is occupied, set `LOCAL_PORT=8001` in `.env` and browse port 8001. The local credentials and DEBUG settings are intentionally for local use only.
 
 ## 2. Alternative: Python virtual environment
 
@@ -48,7 +52,7 @@ Use Python 3.12 and a running PostgreSQL server with a database `cms` and login 
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env  # only if .env does not already exist
+sh scripts/setup.sh  # only if .env does not already exist
 # Edit DATABASE_URL in .env to match your PostgreSQL server.
 python manage.py migrate
 python manage.py seed_demo
@@ -71,7 +75,7 @@ Open http://127.0.0.1:8000/. `runserver` is for development only. Docker Compose
 | Manage categories | No | No | Yes | Yes |
 | Manage users and roles | No | No | No | Yes |
 
-Groups `Author` and `Editor` are created by a data migration. Sign in at `/admin/` as your superuser, choose Users > Add user, set a password, then assign the appropriate group on the user detail page. Keep staff/superuser unchecked for normal authors/editors. A superuser is the Administrator; ungrouped ordinary accounts are Readers. If both groups are assigned, Editor takes precedence. There is no public registration. Optional `DEMO_AUTHOR_PASSWORD` and `DEMO_EDITOR_PASSWORD` variables can create private accounts (`demo-author`, `demo-editor`) when running `seed_demo`. Passwords must pass Django validators; existing accounts are not modified. Do not publish write credentials on GitHub or on a resume.
+Groups `Author` and `Editor` are created by a data migration. Sign in at `/admin/` as your superuser, choose Users > Add user, set a password, then assign the appropriate group on the user detail page. Keep staff/superuser unchecked for normal authors/editors. An active staff superuser is the Administrator; ungrouped ordinary accounts are Readers. If both groups are assigned, Editor takes precedence. There is no public registration. Optional `DEMO_AUTHOR_PASSWORD` and `DEMO_EDITOR_PASSWORD` variables can create private accounts (`demo-author`, `demo-editor`) when running `seed_demo`. Passwords must pass Django validators; existing accounts are not modified. Do not publish write credentials on GitHub or on a resume.
 
 ## 4. Test the project
 
